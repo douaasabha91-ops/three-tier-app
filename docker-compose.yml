@@ -1,45 +1,28 @@
-version: "3.9"
 services:
   db:
     build: ./db
-    container_name: db
-    environment:
-      POSTGRES_USER: appuser
-      POSTGRES_PASSWORD: apppassword
-      POSTGRES_DB: appdb
+    container_name: three_tier_db
     ports:
       - "5432:5432"
-    volumes:
-      - db_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U appuser -d appdb -h 127.0.0.1"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
 
   backend:
     build: ./backend
-    container_name: backend
+    container_name: three_tier_backend
     environment:
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_NAME: appdb
-      DB_USER: appuser
-      DB_PASSWORD: apppassword
+      - DB_HOST=db
+      - DB_NAME=messagesdb
+      - DB_USER=postgres
+      - DB_PASS=postgres
+      - DB_PORT=5432
     depends_on:
-      db:
-        condition: service_healthy
+      - db
     ports:
       - "5000:5000"
 
   frontend:
     build: ./frontend
-    container_name: frontend
+    container_name: three_tier_frontend
     depends_on:
       - backend
     ports:
       - "8080:80"
-    # Frontend fetches backend using service name "backend" on port 5000
-
-volumes:
-  db_data:

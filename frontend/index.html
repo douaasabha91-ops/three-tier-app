@@ -4,29 +4,78 @@
   <meta charset="UTF-8" />
   <title>Three-Tier App</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link href="styles.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <main class="container">
-    <header class="header">
-      <h1>Three-Tier Demo</h1>
-      <p>Frontend → Backend → Database</p>
-    </header>
+  <nav class="navbar">
+    <div class="brand">Three-Tier Demo</div>
+    <div class="theme-switch">
+      <label for="theme">Theme:</label>
+      <select id="theme">
+        <option value="default">Default</option>
+        <option value="ocean">Ocean</option>
+        <option value="sunset">Sunset</option>
+        <option value="forest">Forest</option>
+      </select>
+    </div>
+  </nav>
 
+  <main class="container">
     <section class="card">
-      <div class="card-header">
-        <h2>Message from the database</h2>
-      </div>
-      <div id="message" class="card-body status">Loading...</div>
-      <div class="card-footer">
-        <button id="refreshBtn" class="btn">Refresh</button>
-      </div>
+      <h1>Message from the database</h1>
+      <p id="msg" class="message">Loading…</p>
+      <button id="refresh" class="btn">Refresh</button>
     </section>
 
-    <footer class="footer">
-      <small>Powered by Nginx + Flask + PostgreSQL</small>
-    </footer>
+    <section class="card info">
+      <h2>Service status</h2>
+      <ul class="status-list">
+        <li><strong>Backend:</strong> <span id="backend-status">Checking…</span></li>
+        <li><strong>Database:</strong> <span id="db-status">Through backend</span></li>
+      </ul>
+    </section>
   </main>
-  <script src="app.js"></script>
+
+  <footer class="footer">
+    <span>Powered by Docker, Flask, PostgreSQL, and Nginx</span>
+  </footer>
+
+  <script>
+    async function fetchMessage() {
+      try {
+        const res = await fetch("/api/message");
+        const data = await res.json();
+        document.getElementById("msg").textContent = data.message;
+      } catch (e) {
+        document.getElementById("msg").textContent = "Error fetching message";
+      }
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        document.getElementById("backend-status").textContent =
+          data.status === "ok" ? "OK" : "Error";
+      } catch {
+        document.getElementById("backend-status").textContent = "Unavailable";
+      }
+    }
+
+    function applyTheme(name) {
+      document.documentElement.setAttribute("data-theme", name);
+      localStorage.setItem("theme", name);
+    }
+
+    document.getElementById("refresh").addEventListener("click", fetchMessage);
+    document.getElementById("theme").addEventListener("change", (e) => applyTheme(e.target.value));
+
+    const savedTheme = localStorage.getItem("theme") || "default";
+    document.getElementById("theme").value = savedTheme;
+    applyTheme(savedTheme);
+
+    fetchMessage();
+    checkHealth();
+  </script>
 </body>
 </html>

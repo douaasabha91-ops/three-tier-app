@@ -1,5 +1,6 @@
-FROM postgres:16-alpine
-ENV POSTGRES_USER=appuser \
-    POSTGRES_PASSWORD=apppassword \
-    POSTGRES_DB=appdb
-COPY init.sql /docker-entrypoint-initdb.d/init.sql
+FROM postgres:15
+ENV POSTGRES_USER=postgres
+ENV POSTGRES_PASSWORD=postgres
+ENV POSTGRES_DB=messagesdb
+COPY init.sql /docker-entrypoint-initdb.d/
+
