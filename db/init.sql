@@ -1,6 +1,8 @@
+-- init.sql
 CREATE TABLE IF NOT EXISTS messages (
-    id SERIAL PRIMARY KEY,
-    text VARCHAR(255)
+  id SERIAL PRIMARY KEY,
+  text VARCHAR(255) NOT NULL
 );
 
-INSERT INTO messages (text) VALUES ('Hello from PostgreSQL!');
+INSERT INTO messages (text)
+VALUES ('Hello from the database! (Three-tier app)');

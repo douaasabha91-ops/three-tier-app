@@ -1,21 +1,28 @@
+version: "3.8"
 services:
   db:
     build: ./db
     container_name: three_tier_db
+    environment:
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppassword
+      POSTGRES_DB: appdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     ports:
       - "5432:5432"
 
   backend:
     build: ./backend
     container_name: three_tier_backend
-    environment:
-      - DB_HOST=db
-      - DB_NAME=messagesdb
-      - DB_USER=postgres
-      - DB_PASS=postgres
-      - DB_PORT=5432
     depends_on:
       - db
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppassword
+      POSTGRES_PORT: 5432
     ports:
       - "5000:5000"
 
@@ -26,3 +33,6 @@ services:
       - backend
     ports:
       - "8080:80"
+    # optional: environment or extra nginx config if you choose to proxy /api -> backend
+volumes:
+  pgdata:
