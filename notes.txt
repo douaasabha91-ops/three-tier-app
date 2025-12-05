@@ -1,0 +1,135 @@
+Run & Build Up:
+docker compose up --build
+
+Access:
+Frontend → http://localhost:8080
+Backend → http://localhost:5000/message
+
+
+Stop:
+docker compose down
+
+
+Kubernetes Deployment
+1- Build and push images to Docker Hub:
+docker build -t douaasb/three-tier-backend:latest ./backend
+docker push douaasb/three-tier-backend:latest
+
+docker build -t douaasb/three-tier-frontend:latest ./frontend
+docker push douaasb/three-tier-frontend:latest
+
+docker build -t douaasb/three-tier-db:latest ./db  # optional if using custom DB image
+docker push douaasb/three-tier-db:latest  # if used
+
+
+2- Start Minikube:
+minikube start
+
+3- Apply manifests:
+kubectl apply -f k8s/.
+
+4- Access frontend:
+minikube service frontend --url
+
+5- Verify Cluster Connection:
+kubectl cluster-info
+
+Check:
+kubectl -n three-tier get all
+kubectl -n three-tier logs deployment/backend
+
+
+docker ps (see containers)
+docker images (see images)
+
+--------------------------------------------------
+8) README.md (concise instructions — suitable for submission)
+
+Create README.md with the following content:
+
+# Three-tier Application with Docker (and Optional Cloud Deployment)
+
+## Overview
+Simple three-tier demo:
+- Frontend: static HTML served by nginx
+- Backend: Flask API (GET /message) reading from PostgreSQL
+- Database: PostgreSQL initialized with one message
+
+## Local (Docker Compose)
+Requirements: Docker & Docker Compose
+
+1. Build & run:
+   ```bash
+   docker-compose up --build
+
+
+Frontend: http://localhost:8080
+
+Backend API: http://localhost:5000/message
+
+Tear down:
+
+docker-compose down -v
+
+Build & Push images (for Kubernetes / Cloud)
+
+Build:
+
+docker build -t <DOCKERHUB_USER>/three-tier-backend:latest ./backend
+docker build -t <DOCKERHUB_USER>/three-tier-frontend:latest ./frontend
+docker build -t <DOCKERHUB_USER>/three-tier-db:latest ./db
+
+
+Push:
+
+docker login
+docker push <DOCKERHUB_USER>/three-tier-backend:latest
+docker push <DOCKERHUB_USER>/three-tier-frontend:latest
+docker push <DOCKERHUB_USER>/three-tier-db:latest
+
+Kubernetes
+
+Edit k8s/* manifests replacing <DOCKERHUB_USER> with your Docker Hub username.
+
+Apply manifests:
+
+kubectl apply -f k8s/
+
+
+Expose / check services:
+
+kubectl -n three-tier get all
+minikube service frontend -n three-tier --url
+
+Notes & Troubleshooting
+
+If frontend complains about CORS, either proxy /api via nginx or allow CORS in backend (e.g., install flask-cors).
+
+Postgres init scripts in K8s: ensure init script runs only when DB is empty. Using a custom Postgres image with /docker-entrypoint-initdb.d/ is simplest for demo.
+
+
+---
+
+# 9) Verification & tests
+
+Quick checks after `docker-compose up --build`:
+
+```bash
+# Backend responds
+curl http://localhost:5000/message
+
+# From host browser:
+http://localhost:8080  # should show DB message
+
+# Inspect docker containers
+docker ps
+docker logs three_tier_backend
+
+
+If you see DB connection errors, verify:
+
+Postgres container is healthy and accepting connections
+
+Backend environment variables for DB host/user/password/dbname are correct
+
+Using docker-compose logs -f helps diagnose startup order issues (depends_on ensures ordering, but DB may be available a bit later).

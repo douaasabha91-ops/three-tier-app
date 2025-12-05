@@ -1,6 +1,5 @@
-# db/Dockerfile
-FROM postgres:15-alpine
-
-# Environment variables can be supplied in docker-compose or at runtime.
-# Copy initialization script(s) to /docker-entrypoint-initdb.d/
+FROM postgres:15
+ENV POSTGRES_USER=postgres
+ENV POSTGRES_PASSWORD=postgres
+ENV POSTGRES_DB=messagesdb
 COPY init.sql /docker-entrypoint-initdb.d/

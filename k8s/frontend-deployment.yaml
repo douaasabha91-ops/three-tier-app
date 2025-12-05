@@ -2,9 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend
-  namespace: three-tier
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: frontend
@@ -14,8 +13,7 @@ spec:
         app: frontend
     spec:
       containers:
-      - name: frontend
-        # replace with your published image: e.g. dockerhubuser/three-tier-frontend:latest
-        image: douaasb/three-tier-frontend:latest
-        ports:
-          - containerPort: 80
+        - name: frontend
+          image: douaasb/three-tier-frontend:latest
+          ports:
+            - containerPort: 80

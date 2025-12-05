@@ -5,7 +5,7 @@ It includes:
 - Frontend: static HTML served by nginx
 - Backend: Python Flask app (served with gunicorn)
 - Database: PostgreSQL initialized with a seed SQL script
-- `docker-compose.yml` for local development
+- `docker-compose.yaml` for local development
 - `k8s/` manifests for optional Kubernetes deployment
 - All Dockerfiles and configuration needed to build images
 
@@ -33,7 +33,8 @@ docker-compose down -v
 Build and push images to a registry (Docker Hub, GCR, etc.), then edit `k8s/` manifests to reference your images and apply:
 
 ```bash
-kubectl apply -f k8s/
+minikube start
+kubectl apply -f k8s/.
 ```
 
 See `k8s/README-k8s.md` for more notes.
@@ -51,7 +52,6 @@ three-tier-app/
 ```
 
 ## GitHub push (commands)
-Replace `<username>` with your GitHub username when creating the remote.
 
 ```bash
 git init

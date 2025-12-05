@@ -2,9 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: backend
-  namespace: three-tier
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: backend
@@ -14,26 +13,18 @@ spec:
         app: backend
     spec:
       containers:
-      - name: backend
-        # replace with your published image: e.g. dockerhubuser/three-tier-backend:latest
-        image: douaasb/three-tier-backend:latest
-        env:
-          - name: POSTGRES_HOST
-            value: postgres
-          - name: POSTGRES_DB
-            valueFrom:
-              secretKeyRef:
-                name: pg-secret
-                key: POSTGRES_DB
-          - name: POSTGRES_USER
-            valueFrom:
-              secretKeyRef:
-                name: pg-secret
-                key: POSTGRES_USER
-          - name: POSTGRES_PASSWORD
-            valueFrom:
-              secretKeyRef:
-                name: pg-secret
-                key: POSTGRES_PASSWORD
-        ports:
-          - containerPort: 5000
+        - name: backend
+          image: douaasb/three-tier-backend:latest
+          env:
+            - name: DB_HOST
+              value: db
+            - name: DB_NAME
+              value: messagesdb
+            - name: DB_USER
+              value: postgres
+            - name: DB_PASS
+              value: postgres
+            - name: DB_PORT
+              value: "5432"
+          ports:
+            - containerPort: 5000
